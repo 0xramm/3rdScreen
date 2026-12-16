@@ -28,3 +28,12 @@
 - Can I share multiple monitors on Zoom or Microsoft Teams?
 - How do I stream two monitors without OBS?
 - How do I share my entire extended desktop?
+
+## Guides
+
+- Discord: https://0xramm.github.io/3rdScreen/guides/discord/
+- Google Meet: https://0xramm.github.io/3rdScreen/guides/google-meet/
+- Zoom: https://0xramm.github.io/3rdScreen/guides/zoom/
+- Microsoft Teams: https://0xramm.github.io/3rdScreen/guides/teams/
+- Without OBS: https://0xramm.github.io/3rdScreen/guides/without-obs/
+- Fix blurry screen sharing: https://0xramm.github.io/3rdScreen/guides/fix-blurry-screen-share/

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Fix Blurry Discord Screen Sharing | 3rdScreen</title>
+<meta name="description" content="Why text looks blurry on Discord screen share, especially with two monitors, and how to fix it: match the stream resolution, avoid double scaling, sharpen text.">
+<link rel="canonical" href="https://0xramm.github.io/3rdScreen/guides/fix-blurry-screen-share/">
+<link rel="icon" href="../../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3rdScreen">
+<meta property="og:title" content="How to Fix Blurry Discord Screen Sharing | 3rdScreen">
+<meta property="og:description" content="Why text looks blurry on Discord screen share, especially with two monitors, and how to fix it: match the stream resolution, avoid double scaling, sharpen text.">
+<meta property="og:url" content="https://0xramm.github.io/3rdScreen/guides/fix-blurry-screen-share/">
+<meta property="og:image" content="https://0xramm.github.io/3rdScreen/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3rdScreen: share multiple monitors at once">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to Fix Blurry Discord Screen Sharing", "description": "Why text looks blurry on Discord screen share, especially with two monitors, and how to fix it: match the stream resolution, avoid double scaling, sharpen text.", "url": "https://0xramm.github.io/3rdScreen/guides/fix-blurry-screen-share/", "author": {"@type": "Person", "name": "0xramm"}, "about": {"@type": "SoftwareApplication", "name": "3rdScreen", "operatingSystem": "Windows 10, Windows 11"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "3rdScreen", "item": "https://0xramm.github.io/3rdScreen/"}, {"@type": "ListItem", "position": 2, "name": "Fix blurry sharing", "item": "https://0xramm.github.io/3rdScreen/guides/fix-blurry-screen-share/"}]}</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../.././"><img src="../../logo.svg" alt="" width="32" height="32">3rdScreen</a>
+    <nav aria-label="Main">
+      <a href="../../#guides">Guides</a>
+      <a href="../../#compare">Compare</a>
+      <a href="../../#faq">FAQ</a>
+      <a href="https://github.com/0xramm/3rdScreen">GitHub</a>
+    </nav>
+  </header>
+  <main>
+<article>
+  <p class="crumbs"><a href="../.././">3rdScreen</a> › <a href="../../#guides">Guides</a> › Fix blurry sharing</p>
+  <h1>How to Fix Blurry Discord Screen Sharing</h1>
+
+<p>Blurry screen sharing almost always comes down to <strong>pixels being thrown away</strong>: the picture you
+share is bigger than the stream, so it gets shrunk, then compressed.</p>
+
+<h2>Why it happens</h2>
+<ul>
+  <li><strong>The shared picture is bigger than the stream.</strong> Two 1920×1080 monitors side by side are 3840 pixels wide.
+    In a 720p stream that's shrunk to about a third of its size, and 12-point text becomes unreadable.</li>
+  <li><strong>It's scaled twice.</strong> If the window is resized once on your PC and again by Discord, each pass softens it.</li>
+  <li><strong>Video compression favors motion.</strong> When a lot moves on screen, the encoder spends its bits there and fine text suffers.</li>
+</ul>
+
+<h2>The fix, step by step</h2>
+<ol>
+<li><strong>Match the output to the stream.</strong> In 3rdScreen, set <em>Output size</em> to the preset for your Discord stream quality
+  (720p free, 1080p/1440p/4K with Nitro). Discord then sends your picture without resizing it.</li>
+<li><strong>Keep <em>Sharpen text for streaming</em> on.</strong> 3rdScreen shrinks your monitors once, with a high-quality filter, then
+  sharpens edges slightly so text survives compression.</li>
+<li><strong>Use the highest stream quality you have.</strong> Two monitors in 1440p stay far more readable than in 720p.</li>
+<li><strong>Share fewer or smaller areas when text matters.</strong> One monitor at 100% beats two at 50%. Use <em>Real size (100%)</em> on the display that matters.</li>
+<li><strong>Make text bigger at the source.</strong> Zooming your editor or browser to 125–150% helps more than any stream setting.</li>
+</ol>
+<figure class="shot">
+  <img src="../../img/3rdscreen-app.png" width="1240" height="836" loading="lazy"
+       alt="The 3rdScreen window: Display 1 and Display 2 ticked and placed side by side on the canvas, with the output size setting and the Start shared view button">
+  <figcaption>Here the output is Native 3840×1080, so 3rdScreen warns that Discord will shrink it. Pick a Discord preset instead.</figcaption>
+</figure>
+
+<h2>How much detail survives</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Two 1920×1080 monitors side by side, shared at…</th><th scope="col">Each monitor is shown at</th><th scope="col">Small text</th></tr></thead>
+<tbody>
+<tr><th scope="row">720p (1280×720)</th><td>640×360 (33%)</td><td>Hard to read</td></tr>
+<tr><th scope="row">1080p (1920×1080)</th><td>960×540 (50%)</td><td>Readable if zoomed</td></tr>
+<tr><th scope="row">1440p (2560×1440)</th><td>1280×720 (67%)</td><td>Readable</td></tr>
+<tr><th scope="row">4K (3840×2160)</th><td>1920×1080 (100%)</td><td class="yes">Sharp</td></tr>
+</tbody></table></div>
+<div class="download-box">
+  <p><strong>Get 3rdScreen for Windows</strong>Free, a single portable .exe, Windows 10 and 11.</p>
+  <a class="btn primary" href="https://github.com/0xramm/3rdScreen/releases/latest/download/3rdScreen.exe">Download 3rdScreen.exe</a>
+</div>
+
+  <div class="related"><h2>More guides</h2><ul><li><a href="../../guides/discord/">How to Stream Two Monitors at Once on Discord</a></li><li><a href="../../guides/google-meet/">How to Share Multiple Screens on Google Meet</a></li><li><a href="../../guides/zoom/">How to Share Two Monitors on Zoom</a></li><li><a href="../../guides/teams/">How to Share Multiple Monitors in Microsoft Teams</a></li><li><a href="../../guides/without-obs/">How to Stream Multiple Monitors Without OBS</a></li></ul></div>
+</article>
+  </main>
+  <footer>
+    <span>3rdScreen v2.0.1 · free Windows app by 0xramm</span>
+    <span><a href="https://github.com/0xramm/3rdScreen">Source on GitHub</a> · <a href="https://github.com/0xramm/3rdScreen/releases/latest">All downloads</a></span>
+  </footer>
+</div>
+</body>
+</html>

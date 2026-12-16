@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://0xramm.github.io/3rdScreen/</loc></url>
+  <url><loc>https://0xramm.github.io/3rdScreen/guides/discord/</loc></url>
+  <url><loc>https://0xramm.github.io/3rdScreen/guides/google-meet/</loc></url>
+  <url><loc>https://0xramm.github.io/3rdScreen/guides/zoom/</loc></url>
+  <url><loc>https://0xramm.github.io/3rdScreen/guides/teams/</loc></url>
+  <url><loc>https://0xramm.github.io/3rdScreen/guides/without-obs/</loc></url>
+  <url><loc>https://0xramm.github.io/3rdScreen/guides/fix-blurry-screen-share/</loc></url>
 </urlset>
