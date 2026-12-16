@@ -1,7 +1,3 @@
-__pycache__/
-*.pyc
-build/
-dist/
-*.spec
+target/
 screencanvas_settings.json
 *.log

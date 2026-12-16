@@ -1,0 +1,644 @@
+import { Button, LineEdit, ComboBox, CheckBox, Switch, Palette } from "std-widgets.slint";
+
+export struct SourceItem {
+    name: string,
+    x: float, y: float, w: float, h: float,
+    color: color,
+    number: int,
+    selected: bool,
+}
+
+export struct DisplayItem {
+    name: string,
+    res: string,
+    primary: bool,
+    included: bool,
+    color: color,
+    number: int,
+}
+
+struct MiniRect { x: float, y: float, w: float, h: float }
+
+// Segoe Fluent Icons code points (ship with Windows 11)
+global Icon {
+    out property <string> undo: "\u{E7A7}";
+    out property <string> redo: "\u{E7A6}";
+    out property <string> tidy: "\u{E9A6}";
+    out property <string> check: "\u{E73E}";
+    out property <string> monitor: "\u{E7F4}";
+}
+
+component Muted inherits Text {
+    color: Palette.foreground.with-alpha(0.65);
+    wrap: word-wrap;
+}
+
+component Card inherits Rectangle {
+    background: Palette.alternate-background.with-alpha(0.6);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Palette.border.with-alpha(0.35);
+}
+
+// "1  Choose displays": numbered so first-time users see the order; turns into a check when done
+component StepHeader inherits HorizontalLayout {
+    in property <string> step;
+    in property <string> title;
+    in property <bool> done;
+    spacing: 10px;
+    Rectangle {
+        width: 24px;
+        height: 24px;
+        border-radius: 12px;
+        background: root.done ? Palette.accent-background : Palette.foreground.with-alpha(0.12);
+        Text {
+            text: root.done ? Icon.check : root.step;
+            font-family: root.done ? "Segoe Fluent Icons" : "Segoe UI";
+            font-size: root.done ? 12px : 13px;
+            font-weight: 600;
+            color: root.done ? Palette.accent-foreground : Palette.foreground;
+        }
+    }
+    Text {
+        text: root.title;
+        font-size: 15px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+}
+
+component ToolButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> enabled: true;
+    callback clicked;
+    accessible-role: button;
+    accessible-label: label;
+    height: 32px;
+    border-radius: 4px;
+    background: !enabled ? transparent
+        : ta.pressed ? Palette.foreground.with-alpha(0.10)
+        : ta.has-hover ? Palette.foreground.with-alpha(0.06) : transparent;
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 10px;
+        spacing: 6px;
+        Text {
+            text: root.icon;
+            font-family: "Segoe Fluent Icons";
+            font-size: 14px;
+            vertical-alignment: center;
+            color: root.enabled ? Palette.foreground : Palette.foreground.with-alpha(0.35);
+        }
+        Text {
+            text: root.label;
+            vertical-alignment: center;
+            color: root.enabled ? Palette.foreground : Palette.foreground.with-alpha(0.35);
+        }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}
+
+component TemplateTile inherits Rectangle {
+    in property <string> label;
+    in property <[MiniRect]> rects;
+    in property <bool> active;
+    in property <bool> enabled: true;
+    callback clicked;
+    accessible-role: button;
+    accessible-label: label;
+    min-width: 92px;
+    height: 84px;
+    horizontal-stretch: 1;
+    border-radius: 6px;
+    opacity: enabled ? 1 : 0.5;
+    background: ta.pressed ? Palette.foreground.with-alpha(0.10)
+        : ta.has-hover ? Palette.foreground.with-alpha(0.06) : Palette.foreground.with-alpha(0.03);
+    border-width: active || fs.has-focus ? 2px : 1px;
+    border-color: active ? Palette.accent-background
+        : fs.has-focus ? Palette.foreground.with-alpha(0.6) : Palette.border.with-alpha(0.4);
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        key-pressed(ev) => {
+            if ev.text == " " || ev.text == "\n" { root.clicked(); return accept; }
+            reject
+        }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        clicked => { fs.focus(); root.clicked(); }
+    }
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 60px;
+                height: 34px;
+                for r in root.rects: Rectangle {
+                    x: r.x * parent.width;
+                    y: r.y * parent.height;
+                    width: r.w * parent.width;
+                    height: r.h * parent.height;
+                    border-radius: 2px;
+                    border-width: 1.5px;
+                    border-color: root.active ? Palette.accent-background : Palette.foreground.with-alpha(0.6);
+                    background: root.active ? Palette.accent-background.with-alpha(0.25) : Palette.foreground.with-alpha(0.06);
+                }
+            }
+        }
+        Text {
+            text: root.label;
+            font-size: 12px;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+component DisplayRow inherits Rectangle {
+    in property <DisplayItem> d;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    height: 56px;
+    border-radius: 6px;
+    background: d.included ? Palette.foreground.with-alpha(0.05)
+        : row-ta.has-hover && enabled ? Palette.foreground.with-alpha(0.03) : transparent;
+
+    // the whole row is a click target, not just the tiny checkbox
+    row-ta := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.toggled(!root.d.included); }
+    }
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 10px;
+        spacing: 10px;
+        CheckBox {
+            checked: root.d.included;
+            enabled: root.enabled;
+            accessible-label: "Share " + root.d.name;
+            toggled => { root.toggled(self.checked); }
+        }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 24px;
+                height: 24px;
+                border-radius: 5px;
+                background: root.d.color;
+                opacity: root.d.included ? 1 : 0.45;
+                Text {
+                    text: root.d.number;
+                    color: white;
+                    font-weight: 700;
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            HorizontalLayout {
+                spacing: 6px;
+                Text { text: root.d.name; font-weight: 600; vertical-alignment: center; }
+                if root.d.primary: Rectangle {
+                    border-radius: 4px;
+                    background: Palette.accent-background.with-alpha(0.18);
+                    HorizontalLayout {
+                        padding-left: 6px;
+                        padding-right: 6px;
+                        Text { text: "Primary"; font-size: 11px; color: Palette.accent-background; vertical-alignment: center; }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            Muted { text: root.d.res; font-size: 12px; }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    in property <string> version;
+    title: "3rdScreen " + version;
+    icon: @image-url("../assets/logo.svg");
+    preferred-width: 1240px;
+    preferred-height: 800px;
+    min-width: 1040px;
+    min-height: 680px;
+
+    // true while DWM Mica is active; Rust flips it off if the backdrop isn't supported (Win10)
+    in property <bool> mica: true;
+    background: mica ? transparent : Palette.background;
+    out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+
+    in property <[DisplayItem]> displays;
+    in property <[SourceItem]> sources;
+    in property <int> out-w: 1920;
+    in property <int> out-h: 1080;
+    in property <bool> running;
+    in property <string> status;
+    in property <[string]> presets;
+    in property <int> preset-index;
+    in property <string> preset-hint;
+    in property <bool> show-custom;
+    in property <int> template-index: -1;
+    in property <bool> can-undo;
+    in property <bool> can-redo;
+    in property <bool> has-selection;
+    in property <string> sel-name;
+    in property <string> sel-size;
+    in property <bool> sel-native;
+    in-out property <string> out-w-text;
+    in-out property <string> out-h-text;
+    in-out property <bool> sharpen: true;
+
+    callback toggle-display(int, bool);
+    callback apply-template(int);
+    callback apply-preset(int);
+    callback apply-output(string, string);
+    callback set-sharpen(bool);
+    callback select(int);
+    callback clear-selection();
+    callback drag-move(int, float, float, float);
+    callback drag-resize(int, float, float, float);
+    callback drag-done();
+    callback nudge(float, float);
+    callback reset-native();
+    callback remove-selected();
+    callback undo();
+    callback redo();
+    callback toggle-output();
+    callback output-closed(string);
+
+    // editor px per output px, so the output always fits the canvas area
+    property <float> scale: max(0.01, min((area.width - 32px) / 1px / out-w, (area.height - 32px) / 1px / out-h));
+    // snap when an edge comes within 10 screen pixels
+    property <float> snap-tol: 10 / scale;
+
+    property <[{label: string, rects: [MiniRect]}]> templates: [
+        { label: "As in Windows", rects: [{ x: 0, y: 0.34, w: 0.42, h: 0.56 }, { x: 0.46, y: 0.05, w: 0.54, h: 0.85 }] },
+        { label: "Side by side", rects: [{ x: 0, y: 0.2, w: 0.48, h: 0.6 }, { x: 0.52, y: 0.2, w: 0.48, h: 0.6 }] },
+        { label: "Stacked", rects: [{ x: 0.22, y: 0, w: 0.56, h: 0.47 }, { x: 0.22, y: 0.53, w: 0.56, h: 0.47 }] },
+        { label: "Primary large", rects: [{ x: 0, y: 0, w: 0.64, h: 1 }, { x: 0.68, y: 0, w: 0.32, h: 0.47 }, { x: 0.68, y: 0.53, w: 0.32, h: 0.47 }] },
+        { label: "Grid", rects: [{ x: 0, y: 0, w: 0.48, h: 0.47 }, { x: 0.52, y: 0, w: 0.48, h: 0.47 }, { x: 0, y: 0.53, w: 0.48, h: 0.47 }, { x: 0.52, y: 0.53, w: 0.48, h: 0.47 }] },
+    ];
+
+    fs := FocusScope {
+        key-pressed(ev) => {
+            if ev.modifiers.control && (ev.text == "z" || ev.text == "Z" || ev.text == "\u{1a}") {
+                root.undo();
+                return accept;
+            }
+            if ev.modifiers.control && (ev.text == "y" || ev.text == "Y" || ev.text == "\u{19}") {
+                root.redo();
+                return accept;
+            }
+            if ev.text == Key.Delete { root.remove-selected(); return accept; }
+            if ev.text == Key.Escape { root.clear-selection(); return accept; }
+            if ev.text == Key.LeftArrow { root.nudge(ev.modifiers.shift ? -10 : -1, 0); return accept; }
+            if ev.text == Key.RightArrow { root.nudge(ev.modifiers.shift ? 10 : 1, 0); return accept; }
+            if ev.text == Key.UpArrow { root.nudge(0, ev.modifiers.shift ? -10 : -1); return accept; }
+            if ev.text == Key.DownArrow { root.nudge(0, ev.modifiers.shift ? 10 : 1); return accept; }
+            reject
+        }
+
+        HorizontalLayout {
+            padding: 16px;
+            spacing: 16px;
+
+            // ---------- left: header, canvas, templates ----------
+            VerticalLayout {
+                spacing: 12px;
+                horizontal-stretch: 1;
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    padding-left: 4px;
+                    Image {
+                        source: @image-url("../assets/logo.svg");
+                        width: 40px;
+                        height: 40px;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Text { text: "3rdScreen"; font-size: 22px; font-weight: 600; }
+                        Muted { text: "Share several screens as one window in Discord, Zoom or Teams."; }
+                    }
+                }
+
+                Card {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 10px;
+
+                        HorizontalLayout {
+                            spacing: 4px;
+                            ToolButton {
+                                icon: Icon.undo;
+                                label: "Undo";
+                                enabled: root.can-undo && !root.running;
+                                clicked => { root.undo(); }
+                            }
+                            ToolButton {
+                                icon: Icon.redo;
+                                label: "Redo";
+                                enabled: root.can-redo && !root.running;
+                                clicked => { root.redo(); }
+                            }
+                            Rectangle { width: 1px; background: Palette.border.with-alpha(0.5); }
+                            ToolButton {
+                                icon: Icon.tidy;
+                                label: "Tidy up";
+                                enabled: root.sources.length > 0;
+                                clicked => { root.apply-template(max(0, root.template-index)); }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Muted {
+                                text: "Output  " + root.out-w + " × " + root.out-h;
+                                vertical-alignment: center;
+                                wrap: no-wrap;
+                            }
+                        }
+
+                        area := Rectangle {
+                            vertical-stretch: 1;
+                            min-height: 220px;
+                            border-radius: 6px;
+                            background: Palette.foreground.with-alpha(0.03);
+                            clip: true;
+
+                            TouchArea {
+                                clicked => { fs.focus(); root.clear-selection(); }
+                            }
+
+                            Rectangle {
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                width: root.out-w * root.scale * 1px;
+                                height: root.out-h * root.scale * 1px;
+                                background: #000000;
+                                border-width: 1px;
+                                border-color: Palette.border;
+
+                                if root.sources.length == 0: VerticalLayout {
+                                    alignment: center;
+                                    spacing: 6px;
+                                    Text {
+                                        text: Icon.monitor;
+                                        font-family: "Segoe Fluent Icons";
+                                        font-size: 28px;
+                                        color: #ffffff80;
+                                        horizontal-alignment: center;
+                                    }
+                                    Text {
+                                        text: "Tick a display on the right to put it here";
+                                        color: #ffffffb0;
+                                        horizontal-alignment: center;
+                                    }
+                                }
+
+                                for src[i] in root.sources: Rectangle {
+                                    x: src.x * root.scale * 1px;
+                                    y: src.y * root.scale * 1px;
+                                    width: src.w * root.scale * 1px;
+                                    height: src.h * root.scale * 1px;
+                                    background: @linear-gradient(135deg, src.color.with-alpha(0.6) 0%, src.color.with-alpha(0.25) 100%);
+                                    border-width: src.selected ? 2px : 1px;
+                                    border-color: src.selected ? #ffffff : src.color;
+                                    accessible-role: button;
+                                    accessible-label: src.name;
+
+                                    TouchArea {
+                                        mouse-cursor: move;
+                                        pointer-event(ev) => {
+                                            if ev.kind == PointerEventKind.down { fs.focus(); root.select(i); }
+                                            if ev.kind == PointerEventKind.up { root.drag-done(); }
+                                        }
+                                        moved => {
+                                            root.drag-move(i, (self.mouse-x - self.pressed-x) / 1px / root.scale,
+                                                (self.mouse-y - self.pressed-y) / 1px / root.scale, root.snap-tol);
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        x: 8px;
+                                        y: 8px;
+                                        width: 22px;
+                                        height: 22px;
+                                        border-radius: 5px;
+                                        background: src.color;
+                                        visible: src.number > 0 && parent.height > 40px;
+                                        Text { text: src.number; color: white; font-weight: 700; font-size: 12px; }
+                                    }
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        spacing: 2px;
+                                        visible: parent.height > 48px && parent.width > 90px;
+                                        Text {
+                                            text: src.name;
+                                            color: white;
+                                            font-weight: 600;
+                                            horizontal-alignment: center;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: round(src.w) + " × " + round(src.h);
+                                            color: #ffffffcc;
+                                            font-size: 12px;
+                                            horizontal-alignment: center;
+                                        }
+                                    }
+
+                                    // resize handle: always visible so it can be discovered
+                                    Rectangle {
+                                        width: src.selected ? 16px : 12px;
+                                        height: self.width;
+                                        x: parent.width - self.width / 2 - 2px;
+                                        y: parent.height - self.height / 2 - 2px;
+                                        border-radius: self.width / 2;
+                                        background: #ffffff;
+                                        border-width: 2px;
+                                        border-color: src.color;
+                                        TouchArea {
+                                            mouse-cursor: nwse-resize;
+                                            pointer-event(ev) => {
+                                                if ev.kind == PointerEventKind.down { fs.focus(); root.select(i); }
+                                                if ev.kind == PointerEventKind.up { root.drag-done(); }
+                                            }
+                                            moved => {
+                                                root.drag-resize(i, (self.mouse-x - self.pressed-x) / 1px / root.scale,
+                                                    (self.mouse-y - self.pressed-y) / 1px / root.scale, root.snap-tol);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Muted {
+                            text: "Drag a display to move it, drag its corner dot to resize. It snaps to edges. Arrow keys nudge (Shift for 10 px), Delete removes, Ctrl+Z undoes.";
+                            font-size: 12px;
+                        }
+                    }
+                }
+
+                Card {
+                    vertical-stretch: 0;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 10px;
+                        HorizontalLayout {
+                            spacing: 10px;
+                            alignment: start;
+                            Text { text: "Layout templates"; font-weight: 600; vertical-alignment: center; }
+                            Muted { text: "One click arranges every ticked display."; vertical-alignment: center; font-size: 12px; }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            for t[i] in root.templates: TemplateTile {
+                                label: t.label;
+                                rects: t.rects;
+                                active: root.template-index == i;
+                                enabled: root.sources.length > 0;
+                                clicked => { root.apply-template(i); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------- right: the three steps ----------
+            VerticalLayout {
+                width: 340px;
+                spacing: 12px;
+
+                Card {
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        StepHeader { step: "1"; title: "Choose displays"; done: root.sources.length > 0; }
+                        Muted { text: "Tick the screens you want to share. Each keeps its real resolution."; font-size: 12px; }
+                        for d[i] in root.displays: DisplayRow {
+                            d: d;
+                            enabled: !root.running;
+                            toggled(on) => { root.toggle-display(i, on); }
+                        }
+                        if root.displays.length == 0: Muted { text: "No displays found."; }
+                    }
+                }
+
+                Card {
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        StepHeader { step: "2"; title: "Output size"; done: root.preset-index > 0 && root.preset-index < 5; }
+                        ComboBox {
+                            model: root.presets;
+                            current-index: root.preset-index;
+                            enabled: !root.running;
+                            accessible-label: "Output size";
+                            selected => { root.apply-preset(self.current-index); }
+                        }
+                        Muted { text: root.preset-hint; font-size: 12px; }
+                        if root.show-custom: HorizontalLayout {
+                            spacing: 6px;
+                            LineEdit {
+                                text <=> root.out-w-text;
+                                input-type: number;
+                                min-width: 60px;
+                                horizontal-stretch: 1;
+                                accessible-label: "Output width";
+                            }
+                            Text { text: "×"; vertical-alignment: center; }
+                            LineEdit {
+                                text <=> root.out-h-text;
+                                input-type: number;
+                                min-width: 60px;
+                                horizontal-stretch: 1;
+                                accessible-label: "Output height";
+                            }
+                            Button {
+                                text: "Apply";
+                                enabled: !root.running;
+                                clicked => { root.apply-output(root.out-w-text, root.out-h-text); }
+                            }
+                        }
+                        Switch {
+                            text: "Sharpen text for streaming";
+                            checked <=> root.sharpen;
+                            toggled => { root.set-sharpen(self.checked); }
+                        }
+                        Muted { text: "Keeps small text readable after Discord compresses the video."; font-size: 12px; }
+                    }
+                }
+
+                if root.has-selection: Card {
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        Text { text: root.sel-name; font-weight: 600; overflow: elide; }
+                        Muted { text: root.sel-size; font-size: 12px; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Button {
+                                text: "Real size (100%)";
+                                enabled: !root.sel-native;
+                                horizontal-stretch: 1;
+                                clicked => { root.reset-native(); }
+                            }
+                            Button {
+                                text: "Remove";
+                                enabled: !root.running;
+                                horizontal-stretch: 1;
+                                clicked => { root.remove-selected(); }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; }
+
+                Card {
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+                        StepHeader { step: "3"; title: "Share"; done: root.running; }
+                        Muted {
+                            text: root.running
+                                ? "In Discord, share the window named \"3rdScreen Output\". It stays behind your other windows, and Esc on it stops."
+                                : "Opens a window you can pick in Discord's screen share. You can still move things while live.";
+                            font-size: 12px;
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 8px;
+                                    height: 8px;
+                                    border-radius: 4px;
+                                    background: root.running ? #e81123 : root.sources.length > 0 ? #16c60c : Palette.foreground.with-alpha(0.4);
+                                }
+                            }
+                            Text { text: root.status; vertical-alignment: center; wrap: word-wrap; }
+                        }
+                        Button {
+                            text: root.running ? "■   Stop shared view" : "▶   Start shared view";
+                            primary: !root.running;
+                            height: 44px;
+                            enabled: root.running || root.sources.length > 0;
+                            clicked => { root.toggle-output(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

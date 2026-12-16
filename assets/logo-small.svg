@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- hand-hinted for 16-20px: no shadows/sheen, edges on the 16-unit (1px) grid -->
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B88D8"/><stop offset="1" stop-color="#0B3F86"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8AF0FF"/><stop offset="1" stop-color="#1AA7EC"/>
+    </linearGradient>
+    <mask id="three" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#fff"/>
+      <rect x="128" y="96" width="64" height="16" fill="#000"/>
+      <rect x="128" y="144" width="64" height="16" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="0" y="32" width="256" height="192" rx="40" fill="url(#frame)"/>
+  <rect x="32" y="64" width="80" height="128" rx="16" fill="#fff"/>
+  <rect x="144" y="64" width="80" height="128" rx="16" fill="url(#right)" mask="url(#three)"/>
+</svg>
