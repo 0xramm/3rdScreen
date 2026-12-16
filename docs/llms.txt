@@ -1,0 +1,30 @@
+# 3rdScreen
+
+> 3rdScreen is a free, open-source Windows 10/11 app (written in Rust) that lets you share
+> multiple monitors at once on Discord, Google Meet, Zoom and Microsoft Teams. It merges
+> the displays you pick into one window ("3rdScreen Output"); you share that single window
+> in the meeting or streaming app and viewers see all of your screens together.
+
+- No OBS and no virtual display driver: it captures monitors with the Windows Desktop
+  Duplication API and composites them on the GPU (Direct2D) at 30 fps with at most one
+  frame of latency.
+- Handles mixed resolutions; layout templates (as in Windows, side by side, stacked,
+  primary large, grid) plus drag, resize and snapping.
+- Output size presets matched to Discord stream quality (720p, 1080p, 1440p, 4K), with
+  high-quality downscaling and text sharpening so small text stays readable.
+- Viewers don't install anything. Only the person sharing runs 3rdScreen.
+- Portable single .exe, no network connections.
+
+## Links
+
+- Download: https://github.com/0xramm/3rdScreen/releases/latest
+- Source code and README: https://github.com/0xramm/3rdScreen
+- Website: https://0xramm.github.io/3rdScreen/
+
+## Typical questions it answers
+
+- How do I share two monitors at once on Discord?
+- How do I share two screens simultaneously on Google Meet?
+- Can I share multiple monitors on Zoom or Microsoft Teams?
+- How do I stream two monitors without OBS?
+- How do I share my entire extended desktop?

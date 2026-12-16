@@ -2,11 +2,16 @@
   <img src="assets/logo.svg" width="112" height="112" alt="3rdScreen logo: two displays inside one window">
 </p>
 
-<h1 align="center">3rdScreen</h1>
+<h1 align="center">3rdScreen: Share Multiple Monitors at Once</h1>
 
 <p align="center">
-  <b>Share two or more monitors as one screen in Discord, Zoom, Microsoft Teams, Google Meet or OBS.</b><br>
-  A free, open-source Windows app that merges your displays into a single shareable window, at full quality and 30 fps.
+  <b>Share two or more monitors simultaneously on Discord, Google Meet, Zoom and Microsoft Teams through a single shareable window.</b><br>
+  A lightweight, open-source Windows screen-sharing utility built with Rust. No OBS, no virtual display driver, nothing for viewers to install.
+</p>
+
+<p align="center">
+  <a href="https://0xramm.github.io/3rdScreen/">Website</a> ·
+  <a href="https://github.com/0xramm/3rdScreen/releases/latest">Download for Windows</a>
 </p>
 
 <p align="center">
@@ -79,24 +84,45 @@ view**, to end.
 
 ## FAQ
 
-**How do I share two monitors at the same time in Discord?**
-Discord's Go Live shares one screen or one window. Run 3rdScreen, tick both monitors,
-click *Start shared view*, then in Discord choose *Share Your Screen → Applications →
-3rdScreen Output*. Both monitors appear in one stream.
+**How do I share multiple monitors at once on Discord?**
+Discord's Go Live shares one screen or one window. Run 3rdScreen, tick the monitors you
+want, click *Start shared view*, then in Discord choose *Share Your Screen →
+Applications → 3rdScreen Output*. All the selected monitors appear in one stream. Set
+3rdScreen's output size to the Discord preset that matches your Stream Quality.
 
-**How do I share both screens in Zoom or Microsoft Teams?**
-The same way: share the *3rdScreen Output* window from Zoom's *Share Screen* dialog or
-Teams' *Share → Window* list. Zoom's "share multiple screens" isn't needed.
+**How do I share two screens simultaneously on Google Meet?**
+In Meet, click *Present now → A window* and pick *3rdScreen Output*. Both monitors are
+shown together in that one window.
+
+**Can I share multiple monitors on Zoom?**
+Yes. In Zoom's *Share Screen* dialog, pick the *3rdScreen Output* window. You don't need
+Zoom's "share multiple screens" option, and viewers see one combined view.
+
+**How do I share both screens in Microsoft Teams?**
+Use *Share → Window* and choose *3rdScreen Output*.
+
+**How do I stream two monitors without OBS?**
+3rdScreen replaces the OBS scene setup for this one job. It captures the monitors on the
+GPU and draws them into one window that any streaming or meeting app can share. There
+are no scenes, sources or virtual camera to configure.
+
+**How do I share my entire extended desktop?**
+Tick every display in step 1 and keep the *As in Windows* template. The output is
+laid out exactly like *Settings → Display*, so viewers see your whole extended desktop.
+
+**Does 3rdScreen require a virtual display driver?**
+No. It reads the screens through the standard Windows Desktop Duplication API and
+draws them into a normal window. Nothing is installed or changed in Windows.
+
+**Does the viewer need to install 3rdScreen?**
+No. Only the person sharing runs it. Viewers just watch the normal Discord, Meet, Zoom
+or Teams share.
 
 **Text is blurry on my Discord stream. How do I fix it?**
 Set *Output size* to the Discord preset that matches your Stream Quality (for example
 *Discord 1080p*) and keep *Sharpen text for streaming* on. Sharing a 3840-pixel-wide
 window into a 720p stream is what makes text unreadable; matching sizes avoids
 Discord's own blurry rescale.
-
-**Does it need a virtual monitor or a display driver?**
-No. It reads the screens through the standard Windows Desktop Duplication API and
-draws them into a normal window.
 
 **Can I minimize the output window?**
 Windows stops drawing minimized windows, so meeting apps would freeze. 3rdScreen keeps
@@ -138,7 +164,8 @@ Release when a `v*` tag is pushed.
 
 ## Keywords
 
-share multiple monitors discord · share two screens at once · dual monitor screen share ·
-combine monitors into one window · multi-monitor screen sharing windows · discord share
-both screens · zoom share two monitors · teams share multiple screens · merge displays
-for streaming · virtual third screen · screen compositor for meetings
+share multiple monitors on Discord · stream two monitors at once on Discord · dual monitor
+screen sharing · share two screens on Google Meet · share multiple screens on Zoom ·
+share multiple screens in Microsoft Teams · multiple monitors as one window · share
+multiple screens without OBS · open-source multi-monitor screen sharing · multi-monitor
+screen sharing Windows 11 · share extended desktop · combine monitors into one window

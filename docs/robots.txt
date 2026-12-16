@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://0xramm.github.io/3rdScreen/sitemap.xml
