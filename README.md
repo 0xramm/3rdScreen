@@ -19,6 +19,7 @@
   <img src="https://github.com/0xramm/3rdScreen/actions/workflows/build.yml/badge.svg" alt="Build status">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0F6CBD" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/built%20with-Rust-B7410E" alt="Built with Rust">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3ccf7a" alt="MIT license"></a>
 </p>
 
 ---
@@ -129,7 +130,7 @@ Windows stops drawing minimized windows, so meeting apps would freeze. 3rdScreen
 the window behind everything else instead, so it's out of your way and still streaming.
 
 **Is it free? Does it collect data?**
-Free and open source. It makes no network connections at all.
+Free and open source under the MIT license. It makes no network connections at all.
 
 **Does it work on macOS or Linux?**
 No, Windows 10/11 only. It is built on DirectX screen capture.
@@ -169,3 +170,7 @@ screen sharing · share two screens on Google Meet · share multiple screens on 
 share multiple screens in Microsoft Teams · multiple monitors as one window · share
 multiple screens without OBS · open-source multi-monitor screen sharing · multi-monitor
 screen sharing Windows 11 · share extended desktop · combine monitors into one window
+
+## License
+
+[MIT](LICENSE) © Sivaram M (0xramm)

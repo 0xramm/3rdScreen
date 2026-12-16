@@ -57,7 +57,7 @@ def page(path, title, description, body, depth, extra_ld=()):
 {body}
   </main>
   <footer>
-    <span>3rdScreen v{VERSION} · free Windows app by 0xramm</span>
+    <span>3rdScreen v{VERSION} · free, MIT-licensed Windows app by 0xramm</span>
     <span><a href="{REPO}">Source on GitHub</a> · <a href="{REPO}/releases/latest">All downloads</a></span>
   </footer>
 </div>
@@ -509,6 +509,7 @@ def home():
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "author": {"@type": "Person", "name": "0xramm", "url": "https://github.com/0xramm"},
             "codeRepository": REPO,
+            "license": "https://opensource.org/licenses/MIT",
         },
         {
             "@context": "https://schema.org",

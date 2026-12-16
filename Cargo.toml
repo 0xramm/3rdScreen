@@ -2,6 +2,7 @@
 name = "thirdscreen"
 version = "2.0.1"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 raw-window-handle = "0.6"
