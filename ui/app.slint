@@ -1,4 +1,4 @@
-import { Button, LineEdit, ComboBox, CheckBox, Switch, Palette } from "std-widgets.slint";
+import { Button, LineEdit, ComboBox, CheckBox, Switch, Palette, ScrollView } from "std-widgets.slint";
 
 export struct SourceItem {
     name: string,
@@ -229,7 +229,7 @@ export component AppWindow inherits Window {
     preferred-width: 1240px;
     preferred-height: 800px;
     min-width: 1040px;
-    min-height: 680px;
+    min-height: 560px;
 
     // true while DWM Mica is active; Rust flips it off if the backdrop isn't supported (Win10)
     in property <bool> mica: true;
@@ -368,7 +368,7 @@ export component AppWindow inherits Window {
 
                         area := Rectangle {
                             vertical-stretch: 1;
-                            min-height: 220px;
+                            min-height: 160px;
                             border-radius: 6px;
                             background: Palette.foreground.with-alpha(0.03);
                             clip: true;
@@ -515,95 +515,105 @@ export component AppWindow inherits Window {
             }
 
             // ---------- right: the three steps ----------
+            // steps 1-2 scroll when there are many displays; step 3 (Start) is pinned
+            // so it can never be pushed off screen
             VerticalLayout {
                 width: 340px;
                 spacing: 12px;
 
-                Card {
+                ScrollView {
+                    vertical-stretch: 1;
                     VerticalLayout {
-                        padding: 14px;
-                        spacing: 8px;
-                        StepHeader { step: "1"; title: "Choose displays"; done: root.sources.length > 0; }
-                        Muted { text: "Tick the screens you want to share. Each keeps its real resolution."; font-size: 12px; }
-                        for d[i] in root.displays: DisplayRow {
-                            d: d;
-                            enabled: !root.running;
-                            toggled(on) => { root.toggle-display(i, on); }
+                        spacing: 12px;
+                        padding-right: 10px; // room for the scrollbar
+                        alignment: start;
+
+                        Card {
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 8px;
+                                StepHeader { step: "1"; title: "Choose displays"; done: root.sources.length > 0; }
+                                Muted { text: "Tick the screens you want to share. Each keeps its real resolution."; font-size: 12px; }
+                                for d[i] in root.displays: DisplayRow {
+                                    d: d;
+                                    enabled: !root.running;
+                                    toggled(on) => { root.toggle-display(i, on); }
+                                }
+                                if root.displays.length == 0: Muted { text: "No displays found."; }
+                            }
                         }
-                        if root.displays.length == 0: Muted { text: "No displays found."; }
+
+                        Card {
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 8px;
+                                StepHeader { step: "2"; title: "Output size"; done: root.preset-index > 0 && root.preset-index < 5; }
+                                ComboBox {
+                                    model: root.presets;
+                                    current-index: root.preset-index;
+                                    enabled: !root.running;
+                                    accessible-label: "Output size";
+                                    selected => { root.apply-preset(self.current-index); }
+                                }
+                                Muted { text: root.preset-hint; font-size: 12px; }
+                                if root.show-custom: HorizontalLayout {
+                                    spacing: 6px;
+                                    LineEdit {
+                                        text <=> root.out-w-text;
+                                        input-type: number;
+                                        min-width: 60px;
+                                        horizontal-stretch: 1;
+                                        accessible-label: "Output width";
+                                    }
+                                    Text { text: "×"; vertical-alignment: center; }
+                                    LineEdit {
+                                        text <=> root.out-h-text;
+                                        input-type: number;
+                                        min-width: 60px;
+                                        horizontal-stretch: 1;
+                                        accessible-label: "Output height";
+                                    }
+                                    Button {
+                                        text: "Apply";
+                                        enabled: !root.running;
+                                        clicked => { root.apply-output(root.out-w-text, root.out-h-text); }
+                                    }
+                                }
+                                Switch {
+                                    text: "Sharpen text for streaming";
+                                    checked <=> root.sharpen;
+                                    toggled => { root.set-sharpen(self.checked); }
+                                }
+                                Muted { text: "Keeps small text readable after Discord compresses the video."; font-size: 12px; }
+                            }
+                        }
+
+                        if root.has-selection: Card {
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 8px;
+                                Text { text: root.sel-name; font-weight: 600; overflow: elide; }
+                                Muted { text: root.sel-size; font-size: 12px; }
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    Button {
+                                        text: "Real size (100%)";
+                                        enabled: !root.sel-native;
+                                        horizontal-stretch: 1;
+                                        clicked => { root.reset-native(); }
+                                    }
+                                    Button {
+                                        text: "Remove";
+                                        enabled: !root.running;
+                                        horizontal-stretch: 1;
+                                        clicked => { root.remove-selected(); }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
-                Card {
-                    VerticalLayout {
-                        padding: 14px;
-                        spacing: 8px;
-                        StepHeader { step: "2"; title: "Output size"; done: root.preset-index > 0 && root.preset-index < 5; }
-                        ComboBox {
-                            model: root.presets;
-                            current-index: root.preset-index;
-                            enabled: !root.running;
-                            accessible-label: "Output size";
-                            selected => { root.apply-preset(self.current-index); }
-                        }
-                        Muted { text: root.preset-hint; font-size: 12px; }
-                        if root.show-custom: HorizontalLayout {
-                            spacing: 6px;
-                            LineEdit {
-                                text <=> root.out-w-text;
-                                input-type: number;
-                                min-width: 60px;
-                                horizontal-stretch: 1;
-                                accessible-label: "Output width";
-                            }
-                            Text { text: "×"; vertical-alignment: center; }
-                            LineEdit {
-                                text <=> root.out-h-text;
-                                input-type: number;
-                                min-width: 60px;
-                                horizontal-stretch: 1;
-                                accessible-label: "Output height";
-                            }
-                            Button {
-                                text: "Apply";
-                                enabled: !root.running;
-                                clicked => { root.apply-output(root.out-w-text, root.out-h-text); }
-                            }
-                        }
-                        Switch {
-                            text: "Sharpen text for streaming";
-                            checked <=> root.sharpen;
-                            toggled => { root.set-sharpen(self.checked); }
-                        }
-                        Muted { text: "Keeps small text readable after Discord compresses the video."; font-size: 12px; }
-                    }
-                }
-
-                if root.has-selection: Card {
-                    VerticalLayout {
-                        padding: 14px;
-                        spacing: 8px;
-                        Text { text: root.sel-name; font-weight: 600; overflow: elide; }
-                        Muted { text: root.sel-size; font-size: 12px; }
-                        HorizontalLayout {
-                            spacing: 8px;
-                            Button {
-                                text: "Real size (100%)";
-                                enabled: !root.sel-native;
-                                horizontal-stretch: 1;
-                                clicked => { root.reset-native(); }
-                            }
-                            Button {
-                                text: "Remove";
-                                enabled: !root.running;
-                                horizontal-stretch: 1;
-                                clicked => { root.remove-selected(); }
-                            }
-                        }
-                    }
-                }
-
-                Rectangle { vertical-stretch: 1; }
 
                 Card {
                     VerticalLayout {

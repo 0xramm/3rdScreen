@@ -446,12 +446,28 @@ fn main() -> Result<(), slint::PlatformError> {
             });
         }
     }
+    // A display whose resolution or position changed since last run no longer matches
+    // its saved rect: find it again by its Windows name and take the new rect.
+    let mut rematched = false;
+    let base = |n: &str| n.replace(" (Primary)", "");
+    for i in 0..sources.len() {
+        if displays.iter().any(|d| d.mon == sources[i].mon) {
+            continue;
+        }
+        let taken: Vec<MonInfo> = sources.iter().map(|s| s.mon).collect();
+        let name = base(&sources[i].name);
+        if let Some(d) = displays.iter().find(|d| base(&d.name) == name && !taken.contains(&d.mon)) {
+            sources[i].mon = d.mon;
+            sources[i].name = d.name.clone();
+            rematched = true;
+        }
+    }
     let template = saved
         .as_ref()
         .and_then(|s| TEMPLATES.get(s.template as usize))
         .copied()
         .unwrap_or(Template::Windows);
-    let st = State {
+    let mut st = State {
         doc: Doc {
             sources,
             out_w: saved.as_ref().map_or(DEFAULT_W, |s| s.output_w),
@@ -469,6 +485,9 @@ fn main() -> Result<(), slint::PlatformError> {
         output: None,
         slots: Arc::new(Mutex::new(Vec::new())),
     };
+    if rematched {
+        st.relayout(); // sizes changed: re-arrange with the saved template
+    }
     output::SHARPEN.store(saved.as_ref().is_none_or(|s| s.sharpen), Ordering::Relaxed);
 
     let presets: Vec<SharedString> = PRESETS.iter().map(|p| p.0.into()).collect();
