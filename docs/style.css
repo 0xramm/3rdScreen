@@ -82,8 +82,8 @@ article ol,article ul{padding-left:1.3em}
 article li{margin-bottom:8px}
 article li strong{color:var(--fg)}
 article .shot{margin:24px 0}
-.callout{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel);border-radius:8px;padding:14px 18px;margin:22px 0}
-.callout.warn{border-left-color:var(--warn)}
+.callout{border:1px solid rgba(71,158,245,.35);background:rgba(71,158,245,.08);border-radius:8px;padding:14px 18px;margin:22px 0}
+.callout.warn{border-color:rgba(245,184,79,.35);background:rgba(245,184,79,.08)}
 .callout p{margin:0}
 .callout b{color:var(--fg)}
 .download-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:36px 0}
