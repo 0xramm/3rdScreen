@@ -15,8 +15,6 @@
 <meta property="og:url" content="https://0xramm.github.io/3rdScreen/">
 <meta property="og:image" content="https://0xramm.github.io/3rdScreen/logo.svg">
 <meta name="twitter:card" content="summary">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
 
 <script type="application/ld+json">
 {
@@ -70,7 +68,9 @@
 :root{
   --bg:#0b1220; --panel:#111a2e; --line:#1f2a44; --fg:#eef2fb; --muted:#9aa8c4;
   --blue:#2b88d8; --blue-deep:#0b3f86; --cyan:#4fd6f5; --accent:#479ef5;
-  --display:"Space Grotesk",system-ui,sans-serif; --text:"Inter","Segoe UI",system-ui,sans-serif;
+  /* Windows' own type, matching the app's Fluent look; no web fonts to load */
+  --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box}
 html{color-scheme:dark}
@@ -107,7 +107,7 @@ h2{font:700 1.7rem var(--display);margin:0 0 8px;letter-spacing:-.01em}
 .features li strong{color:var(--fg);font-weight:600}
 .features li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,var(--cyan),var(--blue))}
 .apps{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.apps span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;color:var(--fg)}
+.apps span{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.9rem;color:var(--fg)}
 details{border-bottom:1px solid var(--line);padding-block:16px}
 summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::after{content:"+";color:var(--muted);font-size:1.3rem;line-height:1}
@@ -148,7 +148,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
           <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b88d8"/><stop offset="1" stop-color="#0b3f86"/></linearGradient>
           <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8af0ff"/><stop offset="1" stop-color="#1aa7ec"/></linearGradient>
         </defs>
-        <g font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#9aa8c4">
+        <g font-family="Segoe UI, system-ui, sans-serif" font-size="12" fill="#9aa8c4">
           <rect x="10" y="30" width="120" height="76" rx="8" fill="#16213a" stroke="#2b3a5e"/>
           <rect x="20" y="40" width="100" height="56" rx="4" fill="url(#g1)" opacity=".85"/>
           <text x="70" y="124" text-anchor="middle">Monitor 1</text>
